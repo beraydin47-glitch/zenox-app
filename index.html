@@ -1,0 +1,84 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zenox İnternet Site</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1a4a"><link rel="icon" href="icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;font-family:Segoe UI,system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 30% 30%,#2b6cff,#0a1a4a 70%) center/cover;user-select:none}
+#desk{position:absolute;inset:0 0 48px 0;padding:10px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:4px}
+.ic{width:84px;padding:8px 4px;text-align:center;font-size:12px;border-radius:6px;word-break:break-all}.ic:active{background:#fff3}.ic b{display:block;font-size:30px;font-weight:400}
+#bar{position:absolute;bottom:0;left:0;right:0;height:48px;background:#1c1c2af0;z-index:99999;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px}
+#tasks{display:flex;gap:6px;overflow:auto}#clk{position:absolute;right:10px;font-size:11px;text-align:right}
+.tb{background:#fff1;border:0;color:#fff;border-radius:6px;padding:6px 10px;font-size:14px;white-space:nowrap}
+#start{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);width:min(94vw,380px);background:#222233f5;border-radius:12px;padding:16px;display:none;z-index:99998}
+#start .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#start .ic{width:auto}
+.win{position:absolute;background:#fff;color:#000;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px #0008;display:flex;flex-direction:column}
+.tt{background:#e9ecf3;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;touch-action:none}
+.tt button{border:0;background:none;font-size:15px;padding:2px 8px}
+.body{flex:1;display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;background:#dde3ee;overflow:auto;gap:2px;padding:4px 4px 0}
+.tab{background:#cfd6e4;padding:6px 10px;border-radius:8px 8px 0 0;font-size:12px;white-space:nowrap;display:flex;gap:8px}.tab.on{background:#fff}.tab i{font-style:normal}
+.tools{display:flex;gap:4px;padding:4px;border-bottom:1px solid #ddd}.tools button{border:0;background:#eee;border-radius:50%;min-width:30px;height:30px}
+.ad{flex:1;border:1px solid #ccc;border-radius:16px;padding:0 12px;min-width:0}
+.pg{flex:1;position:relative}.pg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+.row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #eee}.fl{overflow:auto}
+</style></head><body>
+<div id="desk"></div>
+<div id="start"><b>Zenox İnternet Site</b><div class="g"></div></div>
+<div id="bar"><button class="tb" onclick="tg()">⊞</button><div id="tasks"></div><span id="clk"></span></div>
+<input type="file" id="f" multiple hidden>
+<script>
+const $=s=>document.querySelector(s),enc=encodeURIComponent;let Z=10,N=0,TABS=[],FL=[];
+const ico=n=>/\.html?$/i.test(n)?'🌐':/\.(png|jpe?g|gif|webp|svg)$/i.test(n)?'🖼':/\.pdf$/i.test(n)?'📕':/\.(mp3|mp4|webm)$/i.test(n)?'🎬':'📄';
+function win(title,icon,build,w=640,h=460){
+ const el=document.createElement('div'),m=innerWidth<700;el.className='win';
+ el.style.cssText=`z-index:${++Z};left:${m?4:50+N%6*26}px;top:${m?4:24+N%6*26}px;width:${m?innerWidth-8:w}px;height:${m?innerHeight-60:h}px`;N++;
+ el.innerHTML=`<div class=tt><span>${icon} <span class=t></span></span><span class=c><button data-a=m>—</button><button data-a=x>▢</button><button data-a=c>✕</button></span></div><div class=body></div>`;
+ document.body.appendChild(el);
+ const btn=document.createElement('button');btn.className='tb';$('#tasks').appendChild(btn);
+ const o={el,setTitle:t=>{el.querySelector('.t').textContent=t;btn.textContent=icon+' '+t.slice(0,12)},close:()=>{el.remove();btn.remove()}};
+ o.setTitle(title);
+ btn.onclick=()=>{if(el.style.display=='none'||+el.style.zIndex<Z){el.style.display='flex';el.style.zIndex=++Z}else el.style.display='none'};
+ el.onpointerdown=()=>{el.style.zIndex=++Z};
+ const tt=el.querySelector('.tt');let dx,dy,dr=0;
+ tt.onpointerdown=e=>{if(e.target.tagName=='BUTTON')return;dr=1;dx=e.clientX-el.offsetLeft;dy=e.clientY-el.offsetTop;tt.setPointerCapture(e.pointerId)};
+ tt.onpointermove=e=>{if(dr){el.style.left=e.clientX-dx+'px';el.style.top=Math.max(0,e.clientY-dy)+'px'}};tt.onpointerup=()=>dr=0;
+ let old;tt.querySelector('.c').onclick=e=>{const a=e.target.dataset.a;if(a=='c')o.close();if(a=='m')el.style.display='none';
+  if(a=='x'){if(old){el.style.cssText=old;old=0}else{old=el.style.cssText;el.style.cssText+=';left:0;top:0;width:100vw;height:calc(100vh - 48px);border-radius:0'}}};
+ build(el.querySelector('.body'),o);return o}
+function browser(){win('Tarayıcı','🌐',(b,o)=>{
+ b.innerHTML=`<div class=tabs></div><div class=tools><button class=bk>◀</button><button class=fw>▶</button><button class=rl>⟳</button><input class=ad placeholder="Ara veya adres yaz"><button class=nt>＋</button></div><div class=pg></div>`;
+ const q=s=>b.querySelector(s),tabs=q('.tabs'),pg=q('.pg'),ad=q('.ad'),HOME='https://html.duckduckgo.com/html/';let cur,mine=[];
+ const norm=v=>{v=v.trim();return /^https?:\/\//.test(v)?v:/^[^\s]+\.[^\s]{2,}$/.test(v)?'https://'+v:HOME+'?q='+enc(v)};
+ const load=(t,u)=>{t.fr.src='/proxy?u='+enc(u)};
+ const show=t=>{cur=t;mine.forEach(x=>{x.fr.style.display=x==t?'block':'none';x.tab.classList.toggle('on',x==t)});t.upd()};
+ const add=u=>{const t={hist:[],i:-1,title:'Yeni sekme',fr:document.createElement('iframe'),tab:document.createElement('div')};
+  t.upd=()=>{if(cur==t){ad.value=t.hist[t.i]||'';o.setTitle(t.title)}};
+  pg.appendChild(t.fr);t.tab.className='tab';t.tab.innerHTML='<span>Yeni sekme</span><i>✕</i>';
+  t.tab.onclick=e=>{if(e.target.tagName=='I'){const k=mine.indexOf(t);mine.splice(k,1);TABS=TABS.filter(x=>x!=t);t.fr.remove();t.tab.remove();mine.length?show(mine[Math.max(0,k-1)]):o.close()}else show(t)};
+  tabs.appendChild(t.tab);mine.push(t);TABS.push(t);show(t);load(t,u||HOME)};
+ ad.onkeydown=e=>{if(e.key=='Enter')load(cur,norm(ad.value))};
+ q('.bk').onclick=()=>{if(cur.i>0){cur.i--;load(cur,cur.hist[cur.i])}};
+ q('.fw').onclick=()=>{if(cur.i<cur.hist.length-1){cur.i++;load(cur,cur.hist[cur.i])}};
+ q('.rl').onclick=()=>load(cur,cur.hist[cur.i]||HOME);q('.nt').onclick=()=>add();add()})}
+addEventListener('message',e=>{const d=e.data;if(!d||d.t!='nav')return;const t=TABS.find(x=>x.fr.contentWindow===e.source);if(!t)return;
+ if(t.hist[t.i]!=d.url){t.hist=t.hist.slice(0,t.i+1);t.hist.push(d.url);t.i++}
+ t.title=d.title||d.url;t.tab.firstChild.textContent=t.title.slice(0,18);t.upd()});
+function files(){win('Dosyalar','📁',(b,o)=>{
+ b.innerHTML='<div class=tools><button class=u style="border-radius:15px;padding:0 12px">⬆ Yükle</button><button class=r>⟳</button></div><div class=fl></div>';
+ const fl=b.querySelector('.fl'),r=async()=>{const l=await(await fetch('/list')).json();fl.innerHTML='';
+  l.forEach(n=>{const d=document.createElement('div');d.className='row';const s=document.createElement('span'),i=document.createElement('i');
+   s.textContent=ico(n)+' '+n;i.textContent='🗑';s.onclick=()=>openf(n);i.onclick=async()=>{if(confirm(n+' silinsin mi?')){await fetch('/del?n='+enc(n));refresh()}};d.append(s,i);fl.appendChild(d)})};
+ b.querySelector('.u').onclick=up;b.querySelector('.r').onclick=r;r();FL.push(r)})}
+function openf(n){if(/\.(html?|png|jpe?g|gif|webp|svg|pdf|txt|json|mp4|webm|mp3)$/i.test(n))win(n,ico(n),b=>{b.innerHTML=`<iframe src="apps/${enc(n)}" style="flex:1;border:0"></iframe>`});
+ else{const a=document.createElement('a');a.href='apps/'+enc(n);a.download=n;a.click()}}
+function settings(){win('Ayarlar','⚙',b=>{b.style.padding='16px';b.innerHTML='<h3>Arka plan</h3><input type=color class=c> <input class=w placeholder="Resim URL" style="width:60%"> <button class=s>Uygula</button>';
+ b.querySelector('.s').onclick=()=>{const u=b.querySelector('.w').value,c=b.querySelector('.c').value;const v=u?`url(${u}) center/cover`:c;document.body.style.background=v;try{localStorage.bg=v}catch(e){}}},420,240)}
+function up(){$('#f').click()}
+$('#f').onchange=async e=>{for(const x of e.target.files)await fetch('/upload',{method:'POST',headers:{'X-Name':enc(x.name)},body:x});refresh()};
+function tg(){const s=$('#start');s.style.display=s.style.display=='block'?'none':'block'}
+const APPS=[['🌐','Tarayıcı',browser],['📁','Dosyalar',files],['⚙','Ayarlar',settings],['⬆','Yükle',up]];
+function ic(i,n,f){const d=document.createElement('div');d.className='ic';d.innerHTML='<b></b><span></span>';d.firstChild.textContent=i;d.lastChild.textContent=n;d.onclick=()=>{$('#start').style.display='none';f()};return d}
+$('#start .g').append(...APPS.map(a=>ic(...a)));
+async function refresh(){const l=await(await fetch('/list')).json();const d=$('#desk');d.innerHTML='';d.append(...APPS.slice(0,3).map(a=>ic(...a)),...l.map(n=>ic(ico(n),n,()=>openf(n))));FL.forEach(f=>f())}
+try{if(localStorage.bg)document.body.style.background=localStorage.bg}catch(e){}
+setInterval(()=>$('#clk').innerHTML=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'<br>'+new Date().toLocaleDateString('tr-TR'),1000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+refresh();
+</script></body></html>
