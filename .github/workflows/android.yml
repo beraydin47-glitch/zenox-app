@@ -18,7 +18,7 @@ jobs:
         with:
           gradle-version: 8.9
       - name: Arayüzü kopyala
-        run: cp index.html android/app/src/main/assets/index.html
+        run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
       - name: APK derle
         working-directory: android
         run: gradle assembleDebug --no-daemon
